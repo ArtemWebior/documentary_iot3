@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Uklon{% endblock %} — ЛР3</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-inner">
+            <a href="{{ url_for('orders.index') }}" class="logo">Uklon MVC</a>
+            <nav>
+                <a href="{{ url_for('orders.index') }}">Замовлення</a>
+                <a href="{{ url_for('export.index') }}">Експорт (Strategy)</a>
+                <a href="{{ url_for('orders.create') }}" class="btn btn-primary">+ Нове замовлення</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="flash-list">
+                    {% for category, message in messages %}
+                        <li class="flash flash-{{ category }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="container">Лабораторна 3 — MVC · Uklon</div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Замовлення{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <h1>Замовлення на поїздку</h1>
+</section>
+
+<section class="stats-bar">
+    <span>Усього замовлень: <strong>{{ total }}</strong></span>
+    <span>Клієнтів: <strong>{{ stats.total_customers }}</strong></span>
+    <span>Водіїв: <strong>{{ stats.total_drivers }}</strong></span>
+    <span>Оцінок: <strong>{{ stats.total_ratings }}</strong></span>
+</section>
+
+{% if orders %}
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Статус</th>
+            <th>Ціна, ₴</th>
+            <th>Клієнт</th>
+            <th>Водій</th>
+            <th>Створено</th>
+            <th>Дії</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for o in orders %}
+        <tr>
+            <td><a href="{{ url_for('orders.details', order_id=o.id) }}">#{{ o.id }}</a></td>
+            <td><span class="badge badge-{{ o.status }}">{{ o.status }}</span></td>
+            <td>{{ "%.2f"|format(o.price) }}</td>
+            <td>{{ o.customer_name }}</td>
+            <td>{{ o.driver_name }}</td>
+            <td>{{ o.created_at.strftime("%d.%m.%Y %H:%M") }}</td>
+            <td class="actions">
+                <a href="{{ url_for('orders.details', order_id=o.id) }}">Деталі</a>
+                <a href="{{ url_for('orders.edit', order_id=o.id) }}">Редагувати</a>
+                <a href="{{ url_for('orders.delete', order_id=o.id) }}" class="danger">Видалити</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if total_pages > 1 %}
+<nav class="pagination" aria-label="Навігація по сторінках">
+    <div class="pagination-links">
+        {% if page > 1 %}
+            <a href="{{ url_for('orders.index', page=1) }}" class="btn btn-muted">« Перша</a>
+            <a href="{{ url_for('orders.index', page=page - 1) }}" class="btn btn-muted">← Назад</a>
+        {% else %}
+            <span class="btn btn-muted disabled">« Перша</span>
+            <span class="btn btn-muted disabled">← Назад</span>
+        {% endif %}
+
+        <span class="pagination-info">Сторінка <strong>{{ page }}</strong> з <strong>{{ total_pages }}</strong></span>
+
+        {% if page < total_pages %}
+            <a href="{{ url_for('orders.index', page=page + 1) }}" class="btn btn-muted">Далі →</a>
+            <a href="{{ url_for('orders.index', page=total_pages) }}" class="btn btn-muted">Остання »</a>
+        {% else %}
+            <span class="btn btn-muted disabled">Далі →</span>
+            <span class="btn btn-muted disabled">Остання »</span>
+        {% endif %}
+    </div>
+
+    <form class="pagination-jump" method="get" action="{{ url_for('orders.index') }}">
+        <label for="page-input">Перейти на сторінку</label>
+        <input
+            id="page-input"
+            type="number"
+            name="page"
+            min="1"
+            max="{{ total_pages }}"
+            value="{{ page }}"
+            required
+        >
+        <button type="submit" class="btn btn-primary">Перейти</button>
+    </form>
+</nav>
+{% endif %}
+
+{% else %}
+<p class="empty">Замовлень ще немає. <a href="{{ url_for('orders.create') }}">Створити перше</a>
+або імпортуйте дані з lab2 (<code>python main.py</code>).</p>
+{% endif %}
+{% endblock %}

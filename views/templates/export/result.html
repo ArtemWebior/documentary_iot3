@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Результат експорту{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <h1>Результат: {{ label }}</h1>
+    <a href="{{ url_for('export.index') }}" class="btn btn-muted">← Новий експорт</a>
+</section>
+
+<article class="card">
+    <p>{{ message }}</p>
+    <p>Оброблено рядків: <strong>{{ count }}</strong></p>
+</article>
+
+{% if show_in_web and web_lines %}
+<section class="export-lines">
+    <h2>Дані</h2>
+    <pre class="lines-preview">{% for line in web_lines %}{{ line }}
+{% endfor %}</pre>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Видалення #{{ order.id }}{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <h1>Видалити замовлення #{{ order.id }}?</h1>
+</section>
+
+<article class="card confirm-card">
+    <p>Клієнт: <strong>{{ order.customer.full_name }}</strong></p>
+    <p>Маршрут: {{ order.route.start_address }} → {{ order.route.end_address }}</p>
+    <p>Ціна: {{ "%.2f"|format(order.price) }} ₴ · Статус: {{ order.status }}</p>
+    <p class="warning">Цю дію не можна скасувати.</p>
+
+    <form method="post" class="form-actions">
+        <button type="submit" class="btn btn-danger">Так, видалити</button>
+        <a href="{{ url_for('orders.details', order_id=order.id) }}" class="btn btn-muted">Ні, повернутись</a>
+    </form>
+</article>
+{% endblock %}

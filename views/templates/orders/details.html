@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Замовлення #{{ order.id }}{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <h1>Замовлення #{{ order.id }}</h1>
+    <div class="header-actions">
+        <a href="{{ url_for('orders.edit', order_id=order.id) }}" class="btn">Редагувати</a>
+        <a href="{{ url_for('orders.delete', order_id=order.id) }}" class="btn btn-danger">Видалити</a>
+        <a href="{{ url_for('orders.index') }}" class="btn btn-muted">← До списку</a>
+    </div>
+</section>
+
+<div class="detail-grid">
+    <article class="card">
+        <h2>Замовлення</h2>
+        <dl>
+            <dt>Статус</dt>
+            <dd><span class="badge badge-{{ order.status }}">{{ order.status }}</span></dd>
+            <dt>Ціна</dt>
+            <dd>{{ "%.2f"|format(order.price) }} ₴</dd>
+            <dt>Створено</dt>
+            <dd>{{ order.created_at.strftime("%d.%m.%Y %H:%M") }}</dd>
+            <dt>Завершено</dt>
+            <dd>
+                {% if order.completed_at %}
+                    {{ order.completed_at.strftime("%d.%m.%Y %H:%M") }}
+                {% else %}
+                    —
+                {% endif %}
+            </dd>
+        </dl>
+    </article>
+
+    <article class="card">
+        <h2>Маршрут</h2>
+        <dl>
+            <dt>Звідки</dt>
+            <dd>{{ order.route.start_address }}</dd>
+            <dt>Куди</dt>
+            <dd>{{ order.route.end_address }}</dd>
+            <dt>Відстань</dt>
+            <dd>{{ order.route.distance_km }} км</dd>
+            <dt>Тривалість</dt>
+            <dd>{{ order.route.duration_min }} хв</dd>
+        </dl>
+    </article>
+
+    <article class="card">
+        <h2>Клієнт</h2>
+        <dl>
+            <dt>Ім'я</dt>
+            <dd>{{ order.customer.full_name }}</dd>
+            <dt>Телефон</dt>
+            <dd>{{ order.customer.phone }}</dd>
+        </dl>
+    </article>
+
+    <article class="card">
+        <h2>Водій</h2>
+        <dl>
+            <dt>Ім'я</dt>
+            <dd>{{ order.driver.full_name }}</dd>
+            <dt>Телефон</dt>
+            <dd>{{ order.driver.phone }}</dd>
+            <dt>Авто</dt>
+            <dd>{{ order.driver.car.brand }} {{ order.driver.car.model }}
+                ({{ order.driver.car.license_plate }})</dd>
+        </dl>
+    </article>
+
+    {% if order.rating %}
+    <article class="card">
+        <h2>Оцінка поїздки</h2>
+        <dl>
+            <dt>Бал</dt>
+            <dd>{{ order.rating.score }} / 5</dd>
+            <dt>Коментар</dt>
+            <dd>{{ order.rating.comment or "—" }}</dd>
+        </dl>
+    </article>
+    {% endif %}
+</div>
+{% endblock %}

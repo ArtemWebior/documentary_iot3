@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% set is_edit = order is not none %}
+{% block title %}{{ "Редагування" if is_edit else "Нове замовлення" }}{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <h1>{{ "Редагування замовлення #" ~ order.id if is_edit else "Нове замовлення" }}</h1>
+    <a href="{{ url_for('orders.index') }}" class="btn btn-muted">← До списку</a>
+</section>
+
+<form method="post" class="form-card">
+    <fieldset>
+        <legend>Учасники</legend>
+        <label>
+            Клієнт
+            <select name="customer_id" required>
+                {% for c in customers %}
+                <option value="{{ c.id }}"
+                    {% if (form and form.customer_id == c.id|string) or (order and order.customer.id == c.id) %}selected{% endif %}>
+                    {{ c.full_name }} ({{ c.phone }})
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            Водій
+            <select name="driver_id" required>
+                {% for d in drivers %}
+                <option value="{{ d.id }}"
+                    {% if (form and form.driver_id == d.id|string) or (order and order.driver.id == d.id) %}selected{% endif %}>
+                    {{ d.full_name }} — {{ d.car.brand }} {{ d.car.model }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+    </fieldset>
+
+    <fieldset>
+        <legend>Маршрут</legend>
+        <label>
+            Адреса відправлення
+            <input type="text" name="start_address" required
+                   value="{{ form.start_address if form else (order.route.start_address if order else '') }}">
+        </label>
+        <label>
+            Адреса призначення
+            <input type="text" name="end_address" required
+                   value="{{ form.end_address if form else (order.route.end_address if order else '') }}">
+        </label>
+        <div class="form-row">
+            <label>
+                Відстань (км)
+                <input type="number" name="distance_km" step="0.1" min="0.1" required
+                       value="{{ form.distance_km if form else (order.route.distance_km if order else '5') }}">
+            </label>
+            <label>
+                Тривалість (хв)
+                <input type="number" name="duration_min" min="1" required
+                       value="{{ form.duration_min if form else (order.route.duration_min if order else '15') }}">
+            </label>
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>Деталі замовлення</legend>
+        <div class="form-row">
+            <label>
+                Статус
+                <select name="status" required>
+                    {% for s in statuses %}
+                    <option value="{{ s }}"
+                        {% if (form and form.status == s) or (order and order.status == s) or (not form and not order and s == 'pending') %}selected{% endif %}>
+                        {{ s }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                Ціна (₴)
+                <input type="number" name="price" step="0.01" min="0" required
+                       value="{{ form.price if form else (order.price if order else '150') }}">
+            </label>
+        </div>
+        <label>
+            Дата завершення (необов'язково, ISO: 2024-05-01T14:30)
+            <input type="text" name="completed_at"
+                   placeholder="2024-05-01T14:30:00"
+                   value="{% if form and form.completed_at %}{{ form.completed_at }}{% elif order and order.completed_at %}{{ order.completed_at.isoformat() }}{% endif %}">
+        </label>
+    </fieldset>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+            {{ "Зберегти зміни" if is_edit else "Створити замовлення" }}
+        </button>
+        {% if is_edit %}
+        <a href="{{ url_for('orders.details', order_id=order.id) }}" class="btn btn-muted">Скасувати</a>
+        {% endif %}
+    </div>
+</form>
+{% endblock %}
